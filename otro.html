@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Consolas Retro Gamer Pro</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#090909;
+    color:white;
+    font-family:Arial, sans-serif;
+}
+
+body.light-mode{
+    background:#f5f5f5;
+    color:#111;
+}
+
+body.light-mode .navbar,
+body.light-mode .settings-popup,
+body.light-mode .console,
+body.light-mode .payments-menu,
+body.light-mode .nav-menu-dropdown{
+    background:#f7f7f7;
+    border-color:#111;
+    box-shadow:0 0 20px rgba(0,0,0,.08);
+}
+
+body.light-mode .navbar a,
+body.light-mode .menu-item,
+body.light-mode .settings-tab{
+    color:#111;
+    border-color:#111;
+}
+
+body.light-mode .navbar a:hover,
+body.light-mode .menu-item:hover{
+    background:#111;
+    color:#fff;
+}
+
+body.light-mode .settings-tab.active{
+    background:#111;
+    color:#fff;
+}
+
+body.light-mode .header h1{
+    color:#006466;
+    text-shadow:none;
+}
+
+body.light-mode input,
+body.light-mode .payment-amount{
+    background:#fff;
+    color:#111;
+    border-color:#ccc;
+}
+
+body.light-mode .timer{
+    color:#007700;
+    text-shadow:0 0 10px rgba(0,128,0,.15);
+}
+
+body.light-mode .price-display{
+    color:#b85b00;
+}
+
+body.light-mode .console h2{
+    color:#620062;
+}
+
+body.light-mode .alert-box{
+    background:#ff4d4d;
+    box-shadow:0 0 20px rgba(255,0,0,.2);
+}
+
+.navbar{
+    position:sticky;
+    top:0;
+    z-index:1000;
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+    padding:15px;
+    background:#111;
+    border-bottom:2px solid #00ffff;
+    min-height: 60px;
+}
+
+.navbar a{
+    text-decoration:none;
+    color:#00ffff;
+    padding:10px 15px;
+    border:1px solid #00ffff;
+    border-radius:10px;
+    transition:.3s;
+    font-size: 0.9rem;
+}
+
+.navbar a:hover{
+    background:#00ffff;
+    color:#000;
+}
+
+.nav-menu{
+    position:relative;
+}
+
+.nav-menu-dropdown{
+    position:absolute;
+    top:100%;
+    right:0;
+    display:none;
+    background:#111;
+    border:1px solid #00ffff;
+    border-radius:10px;
+    padding:10px;
+    min-width:180px;
+    box-shadow:0 0 20px rgba(0,255,255,.15);
+    z-index:1001;
+}
+
+.nav-menu-dropdown.active{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.settings-popup{
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(95%, 420px);
+    max-width: 420px;
+    background:#111;
+    border:1px solid #00ffff;
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 0 30px rgba(0,255,255,.2);
+    display:none;
+    z-index:1002;
+}
+
+.settings-popup.active{
+    display:block;
+}
+
+.settings-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.settings-header h3{
+    margin:0;
+    color:#00ffff;
+    font-size:1rem;
+}
+
+.settings-header button{
+    background:#00ffff;
+    color:#000;
+    border:none;
+    border-radius:10px;
+    padding:10px 15px;
+    cursor:pointer;
+}
+
+.settings-tabs{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:15px;
+}
+
+.settings-tab{
+    flex:1;
+    padding:10px;
+    border:1px solid #00ffff;
+    border-radius:10px;
+    background:#222;
+    color:#aaa;
+    cursor:pointer;
+    text-align:center;
+}
+
+.settings-tab.active{
+    background:#00ffff;
+    color:#000;
+}
+
+.settings-section{
+    display:none;
+}
+
+.settings-section.active{
+    display:block;
+}
+
+.menu-item{
+    background:none;
+    border:1px solid #00ffff;
+    color:#00ffff;
+    border-radius:10px;
+    padding:10px;
+    cursor:pointer;
+    transition:.3s;
+    text-align:left;
+}
+
+.menu-item:hover{
+    background:#00ffff;
+    color:#000;
+}
+
+.header{
+    text-align:center;
+    padding:25px 25px 10px 25px;
+}
+
+.header h1{
+    font-family:'Press Start 2P', cursive;
+    color:#00ffff;
+    text-shadow:0 0 15px #00ffff;
+    font-size:1.6rem;
+    margin-bottom: 20px;
+}
+
+.container{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:25px;
+    padding:30px;
+}
+
+.console{
+    width:100%;
+    max-width:520px;
+    background:#141414;
+    border:2px solid #00ffff;
+    border-radius:20px;
+    padding:20px;
+    text-align:center;
+    box-shadow:0 0 20px rgba(0,255,255,.3);
+    position: relative;
+    transition: background 0.3s, box-shadow 0.3s, border-color 0.3s;
+}
+
+.console-header{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.console h2{
+    font-family:'Press Start 2P', cursive;
+    color:#ff00ff;
+    font-size:1rem;
+    outline: none;
+    border-bottom: 1px dashed transparent;
+}
+
+.console h2:focus{
+    border-bottom-color: #ff00ff;
+}
+
+.edit-hint {
+    font-size: 0.7rem;
+    color: #666;
+    display: block;
+    margin-top: -10px;
+    margin-bottom: 15px;
+}
+
+.timer{
+    font-size:3.2rem;
+    font-weight:bold;
+    color:#00ff00;
+    margin:15px 0;
+    text-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+}
+
+.config-group {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.config-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.85rem;
+    color: #aaa;
+}
+
+input{
+    width:90px;
+    padding:8px;
+    border:none;
+    border-radius:10px;
+    text-align:center;
+    font-size:1rem;
+    background: #222;
+    color: #fff;
+    border: 1px solid #333;
+    margin-bottom: 5px;
+}
+
+.price-display {
+    font-weight: bold;
+    color: #ffae00;
+    margin: 5px 0 15px 0;
+    font-size: 0.95rem;
+}
+
+.payment-panel{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+    margin-top:15px;
+}
+
+.payment-toggle-btn{
+    width:100%;
+    max-width:260px;
+    padding:10px 15px;
+    border:none;
+    border-radius:10px;
+    background:#00ffff;
+    color:#000;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.payment-toggle-btn.active{
+    background:#ffae00;
+    color:#000;
+}
+
+.payment-input-group{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+}
+
+.payment-amount{
+    width:120px;
+    padding:8px;
+    border:none;
+    border-radius:10px;
+    text-align:center;
+    font-size:1rem;
+    background:#222;
+    color:#fff;
+    border:1px solid #333;
+}
+
+.payment-status{
+    color:#aaa;
+    font-size:0.85rem;
+    margin-top:5px;
+}
+
+.payments-menu{
+    width:100%;
+    max-width:320px;
+    background:#111;
+    border:1px solid #00ffff;
+    border-radius:12px;
+    padding:15px;
+}
+
+.payments-menu p{
+    margin-bottom:8px;
+    color:#aaa;
+    font-size:0.85rem;
+}
+
+.controls{
+    margin-top:15px;
+}
+
+button{
+    padding:10px 15px;
+    margin:5px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:.3s;
+}
+
+.start{ background:#00ff00; color: #000; }
+.stop{ background:#ffae00; color: #000; }
+.reset{ background:#ff3333; color:white; }
+    .delete{ background:#660000; color:white; }
+
+
+.alert-box{
+    position:fixed;
+    right:20px;
+    top:90px;
+    background:#ff0000;
+    color:white;
+    padding:15px;
+    border-radius:10px;
+    display:none;
+    font-weight:bold;
+    box-shadow:0 0 20px red;
+    z-index:9999;
+}
+
+.finished{
+    animation:blink .8s infinite alternate;
+}
+
+@keyframes blink{
+    0% { background:#141414; border-color: #00ffff; box-shadow:0 0 20px rgba(0,255,255,.3); }
+    100% { background:#4a0000; border-color: #ff0000; box-shadow:0 0 25px #ff0000; }
+}
+
+@media(max-width:768px){
+    .timer{ font-size:2.2rem; }
+    .header h1{ font-size:1.1rem; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar" id="navbar">
+    <div class="nav-menu">
+        <button id="menuToggle">Ajustes ⚙️</button>
+        <div class="nav-menu-dropdown" id="navMenuDropdown">
+            <button type="button" class="menu-item" data-action="language">Idioma</button>
+            <button type="button" class="menu-item" data-action="theme">Modo</button>
+            <button type="button" class="menu-item" data-action="payments">Pagos</button>
+        </div>
+    </div>
+</div>
+
+<div class="header">
+    <h1>CONTROL DE CONSOLAS RETRO GAMER</h1>
+    
+    <div style="text-align:center;margin-bottom:20px;">
+        <button id="addConsoleBtn" style="background:#00ffff;color:black;font-weight:bold;padding:15px 25px;font-size:16px; border-radius: 10px; box-shadow: 0 0 15px #00ffff;">
+            ➕ Agregar Consola
+        </button>
+    </div>
+</div>
+
+<div class="settings-popup" id="settingsPopup">
+    <div class="settings-header">
+        <h3>AJUSTES</h3>
+        <button id="closeSettings">Cerrar</button>
+    </div>
+    <div class="settings-tabs">
+        <button class="settings-tab active" data-tab="language">Idioma</button>
+        <button class="settings-tab" data-tab="theme">Modo</button>
+        <button class="settings-tab" data-tab="payments">Pagos</button>
+    </div>
+    <div class="settings-section active" data-section="language">
+        <p>Seleccione idioma:</p>
+        <button class="language-option" data-lang="es">Español</button>
+        <button class="language-option" data-lang="en">Inglés</button>
+    </div>
+    <div class="settings-section" data-section="theme">
+        <p>Elija modo:</p>
+        <button id="darkModeBtn">Oscuro</button>
+        <button id="lightModeBtn">Claro</button>
+    </div>
+    <div class="settings-section" data-section="payments">
+        <p>Total recaudado:</p>
+        <div class="payments-menu">
+            <p>Dinero recolectado</p>
+            <div class="collected-display">L <span id="collectedTotal">0.00</span></div>
+            <button id="resetCollectedBtn" class="reset" type="button">Reiniciar contador de pagos</button>
+        </div>
+    </div>
+</div>
+
+<div class="alert-box" id="alertBox"></div>
+
+<div class="container" id="container"></div>
+
+<script>
+const container = document.getElementById("container");
+const navbar = document.getElementById("navbar");
+const addConsoleBtn = document.getElementById("addConsoleBtn");
+const alertBox = document.getElementById("alertBox");
+
+let consoleCount = 0;
+// Array global para controlar el estado del LocalStorage
+let systemState = [];
+let collectedTotal = parseFloat(localStorage.getItem('retroGamerCollected') || '0') || 0;
+let currentLanguage = localStorage.getItem('retroGamerLang') || 'es';
+let currentTheme = localStorage.getItem('retroGamerTheme') || 'dark';
+
+const settingsPopup = document.getElementById("settingsPopup");
+const menuToggle = document.getElementById("menuToggle");
+const navMenuDropdown = document.getElementById("navMenuDropdown");
+const closeSettings = document.getElementById("closeSettings");
+const collectedTotalDisplay = document.getElementById("collectedTotal");
+
+const translations = {
+    es: {
+        header: "CONTROL DE CONSOLAS RETRO GAMER",
+        addButton: "➕ Agregar Consola",
+        menu: "Ajustes ⚙️",
+        settingsTitle: "AJUSTES",
+        languageSection: "Seleccione idioma:",
+        themeSection: "Elija modo:",
+        paymentsSection: "Total recaudado:",
+        darkMode: "Oscuro",
+        lightMode: "Claro",
+        resetPayments: "Reiniciar contador de pagos"
+    },
+    en: {
+        header: "RETRO GAMER CONSOLE CONTROL",
+        addButton: "➕ Add Console",
+        menu: "Settings ⚙️",
+        settingsTitle: "SETTINGS",
+        languageSection: "Select language:",
+        themeSection: "Choose mode:",
+        paymentsSection: "Total collected:",
+        darkMode: "Dark",
+        lightMode: "Light",
+        resetPayments: "Reset payments counter"
+    }
+};
+
+function updateCollectedDisplay() {
+    collectedTotalDisplay.innerText = collectedTotal.toFixed(2);
+}
+
+function saveCollectedAmount() {
+    localStorage.setItem('retroGamerCollected', collectedTotal.toFixed(2));
+}
+
+function toggleSettingsPopup(show) {
+    settingsPopup.classList.toggle("active", show);
+    navMenuDropdown.classList.remove("active");
+}
+
+function switchTab(tab) {
+    document.querySelectorAll(".settings-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+    });
+    document.querySelectorAll(".settings-section").forEach(section => {
+        section.classList.toggle("active", section.dataset.section === tab);
+    });
+}
+
+function updateLanguage(lang) {
+    currentLanguage = lang;
+    localStorage.setItem('retroGamerLang', lang);
+    const text = translations[lang] || translations.es;
+    document.querySelector('.header h1').innerText = text.header;
+    addConsoleBtn.innerText = text.addButton;
+    menuToggle.innerText = text.menu;
+    document.querySelector('.settings-header h3').innerText = text.settingsTitle;
+    document.querySelector('[data-section="language"] p').innerText = text.languageSection;
+    document.querySelector('[data-section="theme"] p').innerText = text.themeSection;
+    document.querySelector('[data-section="payments"] p').innerText = text.paymentsSection;
+    document.getElementById("darkModeBtn").innerText = text.darkMode;
+    document.getElementById("lightModeBtn").innerText = text.lightMode;
+    const resetCollectedBtn = document.getElementById("resetCollectedBtn");
+    if (resetCollectedBtn) resetCollectedBtn.innerText = text.resetPayments;
+}
+
+function setTheme(mode) {
+    currentTheme = mode;
+    localStorage.setItem('retroGamerTheme', mode);
+    document.body.classList.toggle("light-mode", mode === "light");
+}
+
+function getRandomNeonColor() {
+    const neonColors = ['#00ffff', '#ff00ff', '#00ff00', '#ffae00', '#00bfff', '#ff0066', '#7fff00', '#00ff7f'];
+    return neonColors[Math.floor(Math.random() * neonColors.length)];
+}
+
+function showAlert(name){
+    alertBox.innerHTML = `⏰ TIEMPO FINALIZADO<br>${name}`;
+    alertBox.style.display = "block";
+
+    const audio = new Audio("https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg");
+    audio.play().catch(() => console.log("Audio en espera de interacción de usuario"));
+
+    setTimeout(()=>{
+        alertBox.style.display = "none";
+    },7000);
+
+    setTimeout(() => {
+        alert(`Tiempo finalizado en ${name}`);
+    }, 100);
+}
+
+// Guarda todo el esquema de consolas actual en la memoria del navegador
+function saveToLocalStorage() {
+    const dataToSave = [];
+    const cards = container.querySelectorAll('.console');
+    
+    cards.forEach(card => {
+        dataToSave.push({
+            id: card.id,
+            name: card.querySelector('h2').innerText,
+            minutes: card.querySelector('.input-min').value,
+            rate: card.querySelector('.input-rate').value,
+            paymentAmount: card.querySelector('.payment-amount').value,
+            paymentOptional: card.querySelector('.payment-toggle-btn').classList.contains('active')
+        });
+    });
+    
+    localStorage.setItem('retroGamerConsoles', JSON.stringify(dataToSave));
+}
+
+function createConsole(savedData = null){
+    consoleCount++;
+    
+    // Si viene de LocalStorage recuperamos sus datos, si no, es nueva
+    const currentCount = savedData ? parseInt(savedData.id.replace('console', '')) : consoleCount;
+    if(savedData && currentCount > consoleCount) consoleCount = currentCount;
+
+    const id = `console${currentCount}`;
+    const initialName = savedData ? savedData.name : `CONSOLA ${currentCount}`;
+    const initialMinutes = savedData ? savedData.minutes : "60";
+    const initialRate = savedData ? savedData.rate : "20";
+    const initialPaymentAmount = savedData ? savedData.paymentAmount : "20.00";
+    const initialPaymentOptional = savedData ? savedData.paymentOptional : false;
+
+    // Botón de navegación
+    const navLink = document.createElement("a");
+    navLink.href = "#" + id;
+    navLink.id = `nav-${id}`;
+    navLink.innerText = initialName;
+    navbar.appendChild(navLink);
+
+    // Tarjeta contenedora
+    const card = document.createElement("div");
+    card.className = "console";
+    card.id = id;
+
+    card.innerHTML = `
+        <div class="console-header">
+            <h2 contenteditable="true" spellcheck="false">${initialName}</h2>
+        </div>
+        <span class="edit-hint">(Haz clic en el nombre para editar)</span>
+
+        <div class="config-group">
+            <div class="config-item">
+                <input type="number" min="0" value="${initialMinutes}" class="input-min">
+                <p>Minutos</p>
+            </div>
+            <div class="config-item">
+                <input type="number" min="0" max="59" value="${savedData && savedData.seconds !== undefined ? savedData.seconds : 0}" class="input-sec">
+                <p>Segundos</p>
+            </div>
+            <div class="config-item">
+                <input type="number" min="0" value="${initialRate}" class="input-rate">
+                <p>Tarifa / Hora</p>
+            </div>
+        </div>
+
+        <div class="price-display">Total Cobro: L <span class="total-price">0.00</span></div>
+
+        <div class="timer">00:00</div>
+
+        <div class="controls">
+            <button class="start">START</button>
+            <button class="stop">STOP</button>
+            <button class="reset">RESET</button>
+            <button class="delete">ELIMINAR</button>
+        </div>
+
+        <div class="payment-panel">
+            <button type="button" class="payment-toggle-btn">Si va a jugar nuevamente va a pagar</button>
+            <div class="payment-input-group">
+                <input type="number" min="0" step="0.01" value="${initialPaymentAmount}" class="payment-amount">
+                <span>Monto</span>
+            </div>
+            <button class="paid-btn">PAGADO</button>
+        </div>
+
+        <div class="payment-status">Estado: Pago opcional desactivado</div>
+    `;
+
+    const neonColor = getRandomNeonColor();
+    card.style.borderColor = neonColor;
+    card.style.boxShadow = `0 0 20px ${neonColor}55`;
+
+    container.appendChild(card);
+
+    const input = card.querySelector(".input-min");
+    const rateInput = card.querySelector(".input-rate");
+    const totalPriceDisplay = card.querySelector(".total-price");
+    const timer = card.querySelector(".timer");
+    const titleHeader = card.querySelector("h2");
+
+    const start = card.querySelector(".start");
+    const stop = card.querySelector(".stop");
+    const reset = card.querySelector(".reset");
+
+    const secInput = card.querySelector('.input-sec');
+    let seconds = (parseInt(input.value) || 0) * 60 + (parseInt(secInput.value) || 0);
+    let interval = null;
+    let running = false;
+
+    // Sincroniza los cambios de nombre en la barra de navegación y memoria
+    titleHeader.addEventListener('blur', () => {
+        if(titleHeader.innerText.trim() === "") titleHeader.innerText = `CONSOLA ${currentCount}`;
+        navLink.innerText = titleHeader.innerText;
+        saveToLocalStorage();
+    });
+
+    function update(){
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+
+        timer.innerHTML =
+            String(mins).padStart(2,'0') +
+            ":" +
+            String(secs).padStart(2,'0');
+    }
+
+    function calculatePrice(){
+        const customMinutes = (parseFloat(input.value) || 0) + ((parseFloat(secInput.value) || 0) / 60);
+        const ratePerHour = parseFloat(rateInput.value) || 0;
+        const totalCost = (customMinutes / 60) * ratePerHour;
+        totalPriceDisplay.innerText = totalCost.toFixed(2);
+    }
+
+    update();
+    calculatePrice();
+
+    // Eventos de cambios en inputs
+    input.addEventListener("input",()=>{
+        calculatePrice();
+        if(!running){
+            seconds = (parseInt(input.value) || 0) * 60 + (parseInt(secInput.value) || 0);
+            update();
+        }
+        saveToLocalStorage();
+    });
+
+    secInput.addEventListener("input", ()=>{
+        // limit seconds 0-59
+        let v = parseInt(secInput.value) || 0;
+        if(v < 0) v = 0;
+        if(v > 59) v = 59;
+        secInput.value = v;
+        calculatePrice();
+        if(!running){
+            seconds = (parseInt(input.value) || 0) * 60 + v;
+            update();
+        }
+        saveToLocalStorage();
+    });
+
+    rateInput.addEventListener("input", () => {
+        calculatePrice();
+        saveToLocalStorage();
+    });
+
+    start.addEventListener("click",()=>{
+        if(running) return;
+        running = true;
+
+        // Por si cambiaron los minutos antes de darle click a START
+        const configuredTotal = (parseInt(input.value) || 0) * 60 + (parseInt(secInput.value) || 0);
+        if(seconds === 0 || seconds === configuredTotal){
+            seconds = configuredTotal;
+        }
+
+        interval = setInterval(()=>{
+            if(seconds > 0){
+                seconds--;
+                update();
+            }else{
+                clearInterval(interval);
+                running = false;
+                card.classList.add("finished");
+                // Importante: Conservar el nombre editado en la llamada a la alerta
+                showAlert(titleHeader.innerText);
+            }
+        },1000);
+    });
+
+    const removeBtn = card.querySelector('.delete');
+    const paymentToggleBtn = card.querySelector('.payment-toggle-btn');
+    const paymentAmount = card.querySelector('.payment-amount');
+    const paidBtn = card.querySelector('.paid-btn');
+    const paymentStatus = card.querySelector('.payment-status');
+
+    let paymentOptional = initialPaymentOptional;
+
+    function updatePaymentToggle() {
+        if (paymentOptional) {
+            paymentToggleBtn.classList.add('active');
+            paymentToggleBtn.innerText = "Se cobrará si juega nuevamente";
+            paymentStatus.innerText = `Pago opcional activado. Monto actual L ${parseFloat(paymentAmount.value || 0).toFixed(2)}`;
+        } else {
+            paymentToggleBtn.classList.remove('active');
+            paymentToggleBtn.innerText = "Si va a jugar nuevamente va a pagar";
+            paymentStatus.innerText = "Pago opcional desactivado";
+        }
+    }
+
+    paymentToggleBtn.addEventListener("click", () => {
+        paymentOptional = !paymentOptional;
+        updatePaymentToggle();
+        saveToLocalStorage();
+    });
+
+    paymentAmount.addEventListener("input", () => {
+        if (paymentOptional) {
+            paymentStatus.innerText = `Pago opcional activado. Monto actual L ${parseFloat(paymentAmount.value || 0).toFixed(2)}`;
+        }
+        saveToLocalStorage();
+    });
+
+    updatePaymentToggle();
+
+    paidBtn.addEventListener("click", () => {
+        const amountToPay = parseFloat(paymentAmount.value) || 0;
+        if (!paymentOptional || amountToPay <= 0) {
+            paymentStatus.innerText = "Activa pago opcional y agrega un monto válido.";
+            return;
+        }
+        collectedTotal += amountToPay;
+        updateCollectedDisplay();
+        saveCollectedAmount();
+        paymentStatus.innerText = `Pago registrado: L ${amountToPay.toFixed(2)}`;
+        paymentAmount.value = "0.00";
+        paymentOptional = false;
+        updatePaymentToggle();
+        saveToLocalStorage();
+    });
+
+    stop.addEventListener("click",()=>{
+        clearInterval(interval);
+        running = false;
+    });
+
+    reset.addEventListener("click",()=>{
+        clearInterval(interval);
+        running = false;
+        seconds = (parseInt(input.value) || 0) * 60 + (parseInt(secInput.value) || 0);
+        update();
+        card.classList.remove("finished");
+    });
+
+    removeBtn.addEventListener("click",()=>{
+        clearInterval(interval);
+        running = false;
+        card.remove();
+        navLink.remove();
+        saveToLocalStorage();
+    });
+}
+
+// Evento de añadir consola manual
+addConsoleBtn.addEventListener("click", () => {
+    createConsole();
+    saveToLocalStorage();
+});
+
+// Inicializador: Intenta cargar datos guardados previos o genera 4 iniciales por defecto
+function initSystem() {
+    const localData = localStorage.getItem('retroGamerConsoles');
+    if (localData) {
+        const parsedData = JSON.parse(localData);
+        if(parsedData.length > 0) {
+            parsedData.forEach(item => createConsole(item));
+            return;
+        }
+    }
+    
+    // 4 consolas base por defecto si está limpio el LocalStorage
+    for(let i=0; i<4; i++){
+        createConsole();
+    }
+    saveToLocalStorage();
+}
+
+menuToggle.addEventListener("click", () => {
+    navMenuDropdown.classList.toggle("active");
+});
+
+navMenuDropdown.querySelectorAll(".menu-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const action = btn.dataset.action;
+        navMenuDropdown.classList.remove("active");
+        toggleSettingsPopup(true);
+        if (action === "language") switchTab("language");
+        if (action === "theme") switchTab("theme");
+        if (action === "payments") switchTab("payments");
+    });
+});
+
+closeSettings.addEventListener("click", () => {
+    toggleSettingsPopup(false);
+});
+
+document.addEventListener("click", (event) => {
+    if (settingsPopup.classList.contains("active") && !settingsPopup.contains(event.target) && !menuToggle.contains(event.target) && !navMenuDropdown.contains(event.target)) {
+        toggleSettingsPopup(false);
+    }
+});
+
+document.querySelectorAll(".settings-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+        switchTab(tab.dataset.tab);
+    });
+});
+
+document.querySelectorAll(".language-option").forEach(option => {
+    option.addEventListener("click", () => {
+        updateLanguage(option.dataset.lang);
+    });
+});
+
+document.getElementById("darkModeBtn").addEventListener("click", () => setTheme("dark"));
+document.getElementById("lightModeBtn").addEventListener("click", () => setTheme("light"));
+
+setTheme(currentTheme);
+updateCollectedDisplay();
+updateLanguage(currentLanguage);
+
+initSystem();
+
+// Reiniciar contador de pagos con contraseña
+const resetCollectedBtn = document.getElementById('resetCollectedBtn');
+if (resetCollectedBtn) {
+    resetCollectedBtn.addEventListener('click', () => {
+        const pwd = prompt('Ingrese contraseña para reiniciar pagos:');
+        if (pwd === null) return; // cancelado
+        if (pwd === 'BTPI1401') {
+            collectedTotal = 0;
+            updateCollectedDisplay();
+            saveCollectedAmount();
+            alert('Contador de pagos reiniciado.');
+            saveToLocalStorage();
+        } else {
+            alert('Contraseña incorrecta.');
+        }
+    });
+}
+</script>
+
+</body>
+</html>
